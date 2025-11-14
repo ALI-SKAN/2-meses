@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un Mensaje Para Ti ❤️</title>
+    <!-- 1. Carga de Tailwind CSS para estilos rápidos y responsivos --><script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Estilos personalizados para las animaciones --><style>
+        /* Aseguramos que la página ocupe toda la pantalla y ocultamos el desbordamiento */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Mantiene la lluvia de corazones fluida */
+            font-family: 'Inter', sans-serif; /* Usamos una fuente limpia */
+        }
+
+        /* --- Animación de Lluvia de Corazones y Corazones al Clic --- */
+        
+        .heart {
+            position: absolute;
+            font-size: 2rem; /* Tamaño base del corazón */
+            pointer-events: none; /* Evita que los corazones interfieran con el mouse */
+            user-select: none; /* Evita que se puedan seleccionar */
+            z-index: 100; /* Asegura que estén por encima */
+        }
+
+        .heart-rain {
+            top: -10vh; /* Comienza fuera de la pantalla */
+            animation: fall linear forwards; /* 'forwards' mantiene el estado final */
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg); /* Cae hasta abajo y gira */
+                opacity: 0.8;
+            }
+        }
+
+        /* Nueva animación para la EXPLOSIÓN de corazones al pulsar */
+        .heart-explosion {
+            animation: explodeHeart 1s ease-out forwards; /* Más rápido para la explosión */
+        }
+
+        @keyframes explodeHeart {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                /* Se moverá aleatoriamente desde el JS */
+                transform: translate(var(--x-offset), var(--y-offset)) scale(0); 
+                opacity: 0;
+            }
+        }
+
+        /* --- Animación de Texto (Cursor Parpadeante) --- */
+
+        /* Sombra para el texto para asegurar legibilidad sin fondo */
+        #love-text {
+            /* Sombra de 0px, 0px de desenfoque de 8px, color negro con 80% opacidad */
+            text-shadow: 0px 0px 8px rgba(0, 0, 0, 0.8);
+        }
+        
+        /* El cursor se crea usando un pseudo-elemento ::after */
+        #love-text::after {
+            content: '|';
+            font-weight: 300;
+            margin-left: 5px;
+            animation: blink 1s infinite;
+            opacity: 1;
+        }
+
+        @keyframes blink {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body 
+    class="bg-no-repeat bg-cover bg-center bg-fixed" 
+style="background-image: url('IMG/fondo.jpg');"
+>
+
+    <!-- Elemento de audio para la música de fondo --><audio id="bg-music" loop>
+        <source src="Music/2.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <!-- Contenedor principal centrado vertical y horizontalmente usando Tailwind -->
+    <!-- Hemos agregado 'overflow-y-auto' para permitir el desplazamiento del contenido si es muy largo -->
+    <div class="flex justify-center items-center h-screen w-screen p-4 overflow-y-auto">
+        
+        <!-- 
+          Contenedor de texto (sin fondo)
+          Se eliminaron las clases 'bg-black bg-opacity-60 rounded-xl shadow-2xl'
+        -->
+        <!-- Aumentamos el max-w para que ocupe más espacio horizontal y reducimos el tamaño de fuente base -->
+        <div id="love-text-container" class="max-w-xl md:max-w-4xl">
+            
+            <!-- 
+                Aquí es donde aparecerá el texto letra por letra 
+                text-xl es la fuente base para móvil, text-2xl para sm y text-4xl para md y desktop.
+            -->
+            <div 
+                id="love-text" 
+                class="text-white text-xl sm:text-2xl md:text-4xl font-bold p-6 md:p-10 text-center"
+            ></div>
+
+        </div>
+    </div>
+
+    <!-- 3. JavaScript para la lógica de las animaciones --><script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- LÓGICA DE ESCRITURA (TYPEWRITER) ---
+
+            const textEl = document.getElementById('love-text');
+            
+            /* CAMBIA ESTE TEXTO:
+              Escribe aquí tu mensaje de amor.
+            */
+            const textToType = "Feliz dos mesees mi amooor❤️ Quería decirte que eres la chica mas incrible que eh conocido en mi vida...Cada día a tu lado es un regalo... Eres mi luz, mi inspiración y mi sueño hecho realidad. Te amo más de lo que las palabras pueden expresar... espero que este detalle sea de tu agrado mi cielito, es poco pero con muchisisimo amor solo para ti y para nadie mas mi corazon de melon, disfuta de la musica al presionar en la pantalla xd es bonito la musica pero sabes que es mas bonito? tu sonrisa cuando estas feliz y me ves a la carita, todo de ti me gusta y facina si? te amooooooooooooo nunca lo olvides muaaaa♥";
+
+            let index = 0;
+            const typingSpeed = 120; // Velocidad moderada (en milisegundos)
+
+            function typeLetter() {
+                if (index < textToType.length) {
+                    // Añade la siguiente letra (o emoji)
+                    textEl.innerHTML += textToType.charAt(index);
+                    index++;
+                    setTimeout(typeLetter, typingSpeed);
+                } else {
+                    // Cuando termina, el cursor deja de parpadear (opcional)
+                    textEl.style.borderRight = 'none'; // Oculta el cursor
+                    // Ocultamos el cursor eliminando la pseudo-clase
+                    textEl.classList.add('typing-complete');
+                }
+            }
+
+            // --- LÓGICA DE CORAZONES (COLORES Y FUNCIONES COMPARTIDAS) ---
+
+            const heartColors = [
+                '#ff0000', '#ff69b4', '#ffc0cb', '#e0115f', '#d8bfd8', 
+                '#ff7f50', '#ff4500', '#ee82ee', '#da70d6', '#f08080'
+            ];
+
+            // Función para la LLUVIA de corazones
+            function createRainingHeart() {
+                const heart = document.createElement('div');
+                heart.classList.add('heart', 'heart-rain');
+                
+                heart.innerHTML = '♥'; // Carácter de corazón
+                
+                // Asignar propiedades aleatorias
+                heart.style.color = heartColors[Math.floor(Math.random() * heartColors.length)];
+                heart.style.left = Math.random() * 100 + 'vw'; // Posición horizontal
+                heart.style.animationDuration = (Math.random() * 3 + 3) + 's'; // Duración de caída (3 a 6 seg)
+                heart.style.fontSize = (Math.random() * 1.5 + 1) + 'rem'; // Tamaño (1rem a 2.5rem)
+                heart.style.opacity = Math.random() * 0.5 + 0.5; // Opacidad (0.5 a 1)
+
+                document.body.appendChild(heart);
+
+                // Eliminar el corazón del DOM después de que termine la animación
+                // (Duración máxima de 6s + 1s de búfer)
+                setTimeout(() => {
+                    heart.remove();
+                }, 7000);
+            }
+
+            // --- LÓGICA DE MÚSICA Y EXPLOSIÓN DE CORAZONES AL PULSAR ---
+            
+            const music = document.getElementById('bg-music');
+            let musicStarted = false;
+
+            function createExplosionHearts(e) {
+                // Iniciar la música al primer click/tap
+                if (!musicStarted) {
+                    music.play().catch(error => {
+                        console.log("El navegador impidió la reproducción automática. Se requiere interacción.");
+                    });
+                    musicStarted = true;
+                }
+
+                // Determinar coordenadas
+                const x = e.clientX || (e.touches && e.touches[0].clientX);
+                const y = e.clientY || (e.touches && e.touches[0].clientY);
+
+                const numberOfHearts = 15; // Número de corazones en la explosión
+                const spreadRadius = 80;   // Radio máximo de dispersión en píxeles
+
+                for (let i = 0; i < numberOfHearts; i++) {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart', 'heart-explosion');
+                    heart.innerHTML = '♥';
+                    
+                    heart.style.color = heartColors[Math.floor(Math.random() * heartColors.length)];
+                    
+                    // Posición inicial del corazón (centrado en el clic)
+                    heart.style.left = x + 'px';
+                    heart.style.top = y + 'px';
+
+                    // Tamaño aleatorio para la explosión
+                    heart.style.fontSize = (Math.random() * 1 + 0.8) + 'rem'; // 0.8rem a 1.8rem
+
+                    // Calcular offsets aleatorios para simular la explosión
+                    const offsetX = (Math.random() - 0.5) * 2 * spreadRadius; // Entre -spreadRadius y +spreadRadius
+                    const offsetY = (Math.random() - 0.5) * 2 * spreadRadius;
+
+                    // Establecer las variables CSS para la animación
+                    heart.style.setProperty('--x-offset', `${offsetX}px`);
+                    heart.style.setProperty('--y-offset', `${offsetY}px`);
+                    
+                    // Asegurarse de que el corazón se origine desde el centro del clic
+                    heart.style.transform = 'translate(-50%, -50%)';
+
+                    document.body.appendChild(heart);
+
+                    // Eliminar después de la animación (1 segundo)
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 1000);
+                }
+            }
+
+
+            // --- INICIAR ANIMACIONES ---
+
+            // 1. Iniciar la escritura
+            typeLetter();
+
+            // 2. Iniciar la lluvia de corazones (crea uno nuevo cada 300ms)
+            setInterval(createRainingHeart, 300);
+
+            // 3. Añadir listeners para click y tap
+            document.addEventListener('click', createExplosionHearts);
+            document.addEventListener('touchstart', createExplosionHearts);
+        });
+    </script>
+</body>
+</html>
